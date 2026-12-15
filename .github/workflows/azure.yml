@@ -30,6 +30,7 @@ jobs:
       id-token: write
     env:
       RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
+      AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
       APP_NAME: ${{ vars.APP_NAME }}
       ACA_ENVIRONMENT: ${{ vars.ACA_ENVIRONMENT }}
       ACR_NAME: ${{ vars.ACR_NAME }}
