@@ -10,7 +10,11 @@ mapping={'appName':'APP_NAME','environmentName':'ACA_ENVIRONMENT','registryName'
 'openaiDeployment':'AZURE_OPENAI_DEPLOYMENT','labAccessToken':'LAB_ACCESS_TOKEN'}
 with tempfile.TemporaryDirectory() as d:
  p=Path(d)/'parameters.json'
- p.write_text(json.dumps({k:{'value':os.environ[v]} for k,v in mapping.items()}))
+ params={k:{'value':os.environ[v]} for k,v in mapping.items()}
+ # Optional explicit region: the resource group may sit in a region that a
+ # subscription policy no longer allows for new resources.
+ if os.environ.get('AZURE_LOCATION'): params['location']={'value':os.environ['AZURE_LOCATION']}
+ p.write_text(json.dumps(params))
  subprocess.run(['az','deployment','group','create','--resource-group',os.environ['RESOURCE_GROUP'],
   '--name','photolab-v3','--template-file','infra/azure-v3.json','--parameters','@'+str(p),
   '--query','properties.outputs.url.value','--output','tsv','--only-show-errors'],check=True)
